@@ -64,6 +64,7 @@ flowchart TD
     click F "docs/1.6-implementation-plan-guidelines.md" "Implementation Plan"
     click G "docs/1.7-implementation-guidelines.md" "Implementation Guidelines"
     click H "docs/1.8-verification-validation-acceptance-guidelines.md" "Verification, Validation and Acceptance Guidelines"
+    click I "docs/1.9-release-and-operations-guidelines.md" "Release and Operations Guidelines"
 ```
 
 Этапы 1.3–1.5 могут выполняться итеративно: архитектурное видение формирует пространство решений, ADR фиксируют выбранные решения, а техническая спецификация детализирует поведение и контракты. Если детализация выявляет необходимость пересмотра архитектуры, команда возвращается к соответствующему решению. Изменения ADR оформляются новыми или заменяющими записями; история не переписывается задним числом.
@@ -284,21 +285,24 @@ Technical Specification определяет, что именно должно �
 
 ### 1.9. Релиз и эксплуатация
 
-**Цель:** безопасно ввести результат в рабочую среду и обеспечить его сопровождение.
+**Цель:** безопасно доставить принятую версию в Production, подтвердить корректность развёртывания и обеспечить управляемую эксплуатацию сервиса.
 
-До релиза должны быть определены:
-- способ и порядок развёртывания;
-- конфигурация окружений;
-- миграции и стратегия отката;
-- мониторинг, логи и алерты;
-- эксплуатационные инструкции;
-- ответственные за поддержку;
-- SLA/SLO и порядок реагирования на инциденты;
-- контроль расходов на инфраструктуру и модели.
+Этап включает три взаимосвязанных процесса:
+- **Release Management** — определение состава, версии, готовности и условий выпуска;
+- **Deployment** — контролируемое развёртывание проверенного артефакта в целевую среду;
+- **Operations** — наблюдение за состоянием сервиса, поддержка, реагирование на инциденты и восстановление.
 
-**Выходные артефакты:** release notes, deployment record, runbook, эксплуатационные метрики.
+До Production deployment должны быть подготовлены окружения, конфигурация и секреты, миграции, deployment/recovery procedures, health checks, мониторинг, алерты, runbooks и модель поддержки. Для релиза фиксируются состав изменений, commit/build, артефакты, известные дефекты и остаточные риски.
 
-**Критерий завершения:** система развёрнута, наблюдаема, есть ответственные и понятный порядок восстановления.
+В зависимости от архитектуры и критичности применяются rolling, blue-green, canary deployment или Feature Flags. После развёртывания выполняется post-deployment verification. Для эксплуатации определяются наблюдаемость (logs, metrics, traces), SLI/SLO и применимые SLA, Incident Management, backup/restore, RTO/RPO, capacity и cost monitoring.
+
+Для AI/ML-систем дополнительно контролируются версии моделей, промптов, retrieval-индексов, agent workflows и Skills, качество ответов, drift, стоимость и задержки инференса. Production-агенты работают только в рамках ограниченных полномочий, с аудитом действий и human approval для критичных операций.
+
+Подробные правила Release Management, deployment, эксплуатации, восстановления, AI/Agent Operations и передачи сервиса описаны в документе **[Release and Operations Guidelines](docs/1.9-release-and-operations-guidelines.md)**.
+
+**Выходные артефакты:** Release Notes, Release/Deployment Record, сведения об артефактах, post-deployment verification report, dashboards и alert rules, runbooks, support model, backup/restore procedures и operational handover record.
+
+**Критерий завершения:** принятая версия развёрнута и прошла post-deployment verification; система наблюдаема; определены Service Owner и поддержка; процедуры реагирования и восстановления доступны; эксплуатационная ответственность передана. Успешное выполнение deployment pipeline само по себе не означает успешного завершения этапа.
 
 ### 1.10. Обратная связь и развитие
 
