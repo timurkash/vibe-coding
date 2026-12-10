@@ -54,6 +54,14 @@ flowchart TD
     E -. "выявлены архитектурные изменения" .-> D
     H -. "дефекты / несоответствия" .-> F
     J -. "новая или уточнённая потребность" .-> A
+
+    click S "docs/1.0-product-lifecycle.md" "Жизненный цикл разработки и развития продукта"
+    click A "docs/1.1.1-initial-problem-brief.md" "Initial Problem Brief"
+    click B "docs/1.2-high-level-requirements-guidelines.md" "High-Level Requirements"
+    click C "docs/1.3-architecture-vision-guidelines.md" "Architecture Vision"
+    click D "docs/1.4-adr-guidelines.md" "ADR Guidelines"
+    click E "docs/1.5-technical-specification-guidelines.md" "Technical Specification"
+    click F "docs/1.6-implementation-plan-guidelines.md" "Implementation Plan"
 ```
 
 Этапы 1.3–1.5 могут выполняться итеративно: архитектурное видение формирует пространство решений, ADR фиксируют выбранные решения, а техническая спецификация детализирует поведение и контракты. Если детализация выявляет необходимость пересмотра архитектуры, команда возвращается к соответствующему решению. Изменения ADR оформляются новыми или заменяющими записями; история не переписывается задним числом.
