@@ -74,7 +74,7 @@ ADR обычно не нужен для:
 
 ## 4. Уровни ADR
 
-Предлагаются три уровня детализации. Это не три разных формата принятия решения, а способ подобрать объём документа к масштабу и риску.
+Предлагаются три уровня детализации. Это не три разных формата принятия решения, а способ подобрать объём документа к масштабу и риску. Уровень детализации и шаблон ADR — независимые характеристики: например, можно использовать минимальный MADR или расширенный Nygard-style документ. На практике чаще всего Nygard подходит для короткой записи, а MADR — для явного сравнения вариантов, но это рекомендация, а не жёсткое правило.
 
 ### 4.1. ADR-Lite
 
@@ -124,6 +124,245 @@ ADR обычно не нужен для:
 - план отката или выхода из решения.
 
 ADR-Extended не должен становиться свалкой всей проектной документации. Большие исследования, результаты экспериментов и спецификации лучше хранить отдельно и связывать ссылками.
+
+### 4.4. Форматы Nygard и MADR
+
+В практике ADR широко используются два шаблона: классический формат Michael Nygard и MADR (Markdown Any Decision Records). Они решают одну задачу — сохранить архитектурное решение и его обоснование, — но предлагают разную степень явной структуризации.
+
+Важно не путать **формат** и **уровень детализации**:
+- Nygard и MADR определяют, как организовать содержание записи.
+- ADR-Lite, ADR-Standard и ADR-Extended определяют, насколько глубоко исследовать и описывать конкретное решение.
+
+Поэтому MADR не обязательно должен быть большим, а Nygard не запрещает приложить ссылки на подробное исследование. Выбираем минимально достаточную структуру, которая сохраняет логику выбора.
+
+#### Nygard ADR
+
+Классический шаблон Майкла Найгарда состоит из короткого заголовка и четырёх основных разделов:
+
+1. **Status** — статус решения.
+2. **Context** — факты и силы, которые привели к необходимости решения: требования, ограничения, технические и организационные обстоятельства.
+3. **Decision** — принятое решение, сформулированное прямо и в активном залоге: «We will…».
+4. **Consequences** — все существенные последствия: положительные, отрицательные и нейтральные.
+
+Дата обычно указывается в метаданных. Важная особенность подхода — компактность и ориентация на будущего разработчика. Контекст должен описывать ситуацию нейтрально, а последствия — не только выгоды, но и то, что станет сложнее или дороже.
+
+**Когда применять Nygard:**
+- решение достаточно очевидно в заданном контексте;
+- альтернативы не являются предметом серьёзного спора;
+- нужно быстро зафиксировать один значимый выбор;
+- причины и последствия можно объяснить несколькими абзацами;
+- подробная таблица сравнения не добавит полезной информации.
+
+**Пример: выбрать PostgreSQL как основную реляционную БД.**
+
+Допустим, приложение хранит транзакционные данные, использует SQL, требует транзакций и уже развёртывается в инфраструктуре с PostgreSQL. Команда не проводит отдельный сравнительный benchmark нескольких СУБД: существующие ограничения и компетенции делают PostgreSQL очевидным вариантом. Достаточно зафиксировать контекст, решение и последствия.
+
+Пример Nygard-style записи:
+
+~~~markdown
+# ADR-0001: Use PostgreSQL as the primary relational database
+
+- Date: 2026-12-10
+
+## Status
+
+Accepted
+
+## Context
+
+The application stores relational business data and requires transactional
+consistency, constraints, and SQL-based reporting. PostgreSQL is already
+supported by the deployment environment and the team has operational
+experience with it. No requirement currently justifies introducing a
+different database technology.
+
+## Decision
+
+We will use PostgreSQL as the primary relational database for transactional
+application data.
+
+## Consequences
+
+- We can use transactions, relational constraints, and mature SQL tooling.
+- The team can reuse existing deployment and operational practices.
+- Database schema changes must be managed through versioned migrations.
+- The application becomes dependent on PostgreSQL-specific behavior where
+  such features are deliberately used.
+- Backup, restore, monitoring, and connection-pool configuration become
+  required operational responsibilities.
+~~~
+
+Это пример структуры, а не универсальная рекомендация выбирать PostgreSQL. Если в проекте реально сравниваются несколько хранилищ с разными свойствами, лучше использовать MADR.
+
+#### MADR — Markdown Any Decision Records
+
+MADR развивает компактную идею ADR и делает процесс выбора более явным. В типовой структуре MADR присутствуют:
+
+- **Context and Problem Statement** — контекст и формулировка проблемы;
+- **Decision Drivers** — критерии и факторы, влияющие на выбор;
+- **Considered Options** — рассматриваемые варианты;
+- **Decision Outcome** — выбранный вариант и обоснование;
+- **Pros and Cons of the Options** — преимущества и недостатки каждого варианта;
+- **Consequences** — последствия принятого решения;
+- **Confirmation** — как проверить, что решение реализовано;
+- **More Information** — ссылки на источники, исследования и связанные решения.
+
+В MADR существуют полная и минимальная формы. Необязательно включать все необязательные разделы в каждую запись.
+
+**Когда применять MADR:**
+- есть два или более реалистичных варианта;
+- выбор зависит от нескольких критериев, которые могут конфликтовать;
+- важно сохранить, почему конкретные альтернативы были отклонены;
+- решение обсуждается несколькими участниками или командами;
+- AI готовит сравнительный анализ и нужно отделить критерии от субъективных предпочтений;
+- в будущем вероятно повторное рассмотрение выбора и важно быстро восстановить ход рассуждений.
+
+**Пример: выбрать механизм выполнения фоновых задач.**
+
+Предположим, системе нужно выполнять длительные и повторяемые фоновые процессы. Рассматриваются:
+- Celery с брокером сообщений;
+- Temporal с durable workflow;
+- собственный механизм на базе очереди в PostgreSQL.
+
+Критерии: устойчивость к сбоям, retries, длительность процессов, сложность эксплуатации, стоимость внедрения и соответствие компетенциям команды. Здесь недостаточно написать «используем Temporal»: важно показать, почему его свойства перевесили преимущества более простых альтернатив.
+
+Пример MADR-style записи:
+
+~~~markdown
+# ADR-0002: Use Temporal for durable background workflows
+
+- Status: Proposed
+- Date: 2026-12-10
+- Deciders: Technical Lead, Product/Engineering Owner
+
+## Context and Problem Statement
+
+The system must execute long-running background workflows that can survive
+process restarts, retry failed activities, and expose execution state for
+operational investigation.
+
+We need to choose a workflow execution approach that balances reliability,
+operational complexity, and implementation speed.
+
+## Decision Drivers
+
+- Durable execution across worker restarts.
+- Explicit retry and timeout policies.
+- Visibility into workflow state and failures.
+- Maintainable orchestration code.
+- Acceptable infrastructure and operational cost.
+
+## Considered Options
+
+1. Celery with a message broker.
+2. Temporal.
+3. A custom PostgreSQL-backed job queue.
+
+## Decision Outcome
+
+We propose using Temporal for workflows that require durable execution,
+explicit orchestration, and recovery across process restarts.
+
+The decision remains Proposed until the operational model and a representative
+workflow have been validated in a proof of concept.
+
+## Pros and Cons of the Options
+
+### Celery with a message broker
+
+- Pros:
+  - Familiar task-queue model.
+  - Broad ecosystem and worker scaling options.
+- Cons:
+  - Multi-step durable workflows require additional conventions and components.
+  - Workflow state and recovery semantics need deliberate design.
+
+### Temporal
+
+- Pros:
+  - Durable workflow execution and replay model.
+  - Explicit retries, timeouts, and workflow state.
+- Cons:
+  - Additional infrastructure and operational concepts.
+  - Team must learn Temporal-specific development and debugging practices.
+
+### Custom PostgreSQL-backed queue
+
+- Pros:
+  - Fewer external infrastructure components.
+  - Direct control over persistence and data model.
+- Cons:
+  - The team must implement and maintain retries, leases, recovery,
+    scheduling, observability, and concurrency control.
+
+## Consequences
+
+- Long-running workflows can be modelled explicitly.
+- The system gains a separate workflow platform to deploy and operate.
+- Developers must follow Temporal workflow/activity constraints.
+- A proof of concept is required before accepting the decision for production use.
+
+## Confirmation
+
+Validate with a representative workflow:
+- restart workers during execution and verify recovery;
+- verify retry and timeout behavior;
+- inspect workflow state and failure diagnostics;
+- estimate operational resource requirements.
+
+## More Information
+
+- Link to the PoC report.
+- Link to the workflow requirements.
+~~~
+
+В этом примере статус **Proposed** принципиален: MADR позволяет зафиксировать структуру выбора до окончательного утверждения. Результат PoC может подтвердить гипотезу, изменить критерии или привести к выбору другой альтернативы. После утверждения владелец решения переводит ADR в Accepted.
+
+### 4.5. Как выбирать между Nygard и MADR
+
+| Ситуация | Предпочтительный формат | Почему |
+|---|---|---|
+| Очевидный выбор с понятными последствиями | Nygard | Не нужно создавать формальную таблицу альтернатив |
+| Нужно зафиксировать локальное архитектурное правило | Nygard | Достаточно контекста, решения и последствий |
+| Несколько технологий конкурируют по разным критериям | MADR | Явно показывает критерии, варианты и trade-offs |
+| Выбор затрагивает несколько команд или подсистем | MADR | Упрощает согласование и последующий пересмотр |
+| Решение зависит от PoC или benchmark | MADR + отдельный Experiment Report | В ADR остаются критерии и вывод, подробные результаты хранятся отдельно |
+| Фундаментальное решение с дорогой миграцией | MADR или расширенный ADR | Нужны альтернативы, риски, подтверждения и план перехода |
+
+Практическое правило для Vibe Coding:
+
+1. AI сначала анализирует, действительно ли есть несколько жизнеспособных вариантов.
+2. Если решение очевидно, AI предлагает короткий Nygard ADR.
+3. Если выбор требует сравнения, AI предлагает MADR с явными Decision Drivers и Considered Options.
+4. Если данных недостаточно, AI не выдумывает оценки: он предлагает эксперимент, а его результаты оформляются отдельным отчётом и связываются с ADR.
+5. Если решение фундаментальное, выбранный шаблон расширяется архитектурным анализом, миграцией, проверками и планом отката.
+
+**Не нужно заставлять каждый ADR проходить через полный MADR.** Избыточная формализация снижает вероятность того, что документация будет поддерживаться. Но и сводить сложный выбор к фразе «мы выбрали X» нельзя: тогда теряется самое ценное — логика принятия решения.
+
+### 4.6. Как соотносятся форматы с уровнями ADR
+
+| Уровень детализации | Возможный шаблон | Пример |
+|---|---|---|
+| ADR-Lite | Nygard | Выбрать формат конфигурации или правило хранения миграций |
+| ADR-Standard | Nygard или MADR | Выбрать способ взаимодействия сервисов или механизм фоновых задач |
+| ADR-Extended | MADR с дополнительными материалами | Выбрать архитектуру хранения данных, multi-agent orchestration или стратегию миграции |
+
+Это не жёсткое соответствие. Например, ADR-Standard может быть Nygard-style, если решение сложное по последствиям, но альтернативы очевидны. И наоборот, короткий MADR может быть полезен для небольшого, но спорного выбора.
+
+### 4.7. Рекомендуемая политика Vibe Coding
+
+Для методологии предлагается следующая политика:
+
+- **Nygard — формат по умолчанию для простых архитектурных решений.**
+- **MADR — формат по умолчанию для решений с реальным сравнением альтернатив.**
+- **Extended ADR — не отдельный обязательный стандарт, а расширение выбранного формата для дорогих и труднообратимых решений.**
+
+При этом все ADR должны сохранять единые метаданные, статусы, идентификаторы, ссылки и правила жизненного цикла, описанные в этом документе.
+
+Источники и оригинальные шаблоны:
+- [Michael Nygard — Documenting Architecture Decisions (2011)](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions)
+- [MADR — Markdown Any Decision Records](https://adr.github.io/madr/)
+- [ADR Templates — Nygard, MADR and other formats](https://adr.github.io/adr-templates/)
 
 ## 5. Структура ADR: обязательные и дополнительные разделы
 
