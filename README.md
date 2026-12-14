@@ -15,6 +15,10 @@
 
 Связь ADR, GitHub/GitLab Issues и AI-агентов описана в отдельном разделе: **[Agent-Driven Software Engineering Workflow](docs/1.11-agent-driven-software-engineering-workflow.md)**. Основное правило: ADR фиксирует архитектурное решение и его обоснование, Issue описывает конкретную работу по реализации, а агент выполняет Issue в рамках принятых ADR и согласованных полномочий. Эти механизмы дополняют друг друга и не заменяют друг друга.
 
+## 1.12. AI Software Factory: Orchestration and Execution Architecture
+
+Целевая архитектура управляющего и исполнительного контуров AI Software Factory описана в отдельном документе: **[AI Software Factory: Orchestration and Execution Architecture](docs/1.12-ai-software-factory-orchestration-and-execution-architecture.md)**. Раздел охватывает GitLab Webhooks, Orchestrator, Temporal и Kafka, Agent Runtime, Skills Repository и Skills Loader, MCP, изолированные Sandbox, хранение состояния, безопасность, наблюдаемость и поэтапное внедрение. Он дополняет workflow-разделы и фиксирует архитектурные границы, не требуя превращать каждый логический компонент в отдельный микросервис.
+
 ## Основной принцип
 
 Разработка начинается не с кода и не с выбора технологии. Она начинается с согласованной бизнес-задачи.
